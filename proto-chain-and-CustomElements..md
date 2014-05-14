@@ -13,3 +13,5 @@ Typically the answer is "DOM objects are always proxied, so `isDOM` is the same 
 If the `name` is not an own property, then the `Reflect.get()` call will traverse the proto chain. If `name` is an own property of a non-DOM proto object, the result should not be proxied; otherwise the get call will trap in the proxied `HTMLElement.prototype` object. 
 
 In the get trap for `HTMLElement.prototype` we again may have an own property, which we know how to deal with. But if we need to move further up the proto chain we have a problem: the `__proto__` object on the `HTMLElement.prototype` is DOM but not a proxy. 
+
+To solve this issue we assume that all proto objects of proxies are DOM unless we have specifically excluded the object. Then, just before we invoke the `document.registerElement()` call from our apply trap handler, we place the app-defined prototype objects on the exclusion list (`expandoPrototypes`)
